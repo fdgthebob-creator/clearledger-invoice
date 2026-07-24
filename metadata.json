@@ -1,0 +1,6 @@
+{
+  "name": "ClearLedger AI",
+  "description": "AI-powered invoice automation SaaS for small businesses and accountants built on Gemini",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
