@@ -35,6 +35,12 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// Google Search Console Ownership Verification Route
+app.get("/google268632939bbe43f4.html", (_req, res) => {
+  res.setHeader("Content-Type", "text/html");
+  res.send("google-site-verification: google268632939bbe43f4.html");
+});
+
 // AI Invoice Extraction Route
 app.post("/api/extract-invoice", async (req, res) => {
   try {
