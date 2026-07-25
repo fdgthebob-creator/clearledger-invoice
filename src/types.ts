@@ -1,5 +1,13 @@
 export type InvoiceStatus = 'pending' | 'needs_review' | 'processed' | 'flagged' | 'rejected';
 
+export interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+  plan: string;
+  createdAt: string;
+}
+
 export interface ShopSettings {
   shopName: string;
   shopLogoUrl: string;

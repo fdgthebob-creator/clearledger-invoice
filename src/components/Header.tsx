@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAuth } from '../context/AuthContext';
 
 interface HeaderProps {
   searchQuery: string;
@@ -17,6 +18,25 @@ export const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
 }) => {
+  const { user, userProfile, logout } = useAuth();
+
+  const getInitials = (name?: string, email?: string) => {
+    if (name) {
+      const parts = name.trim().split(' ');
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return name.slice(0, 2).toUpperCase();
+    }
+    if (email) {
+      return email.slice(0, 2).toUpperCase();
+    }
+    return 'US';
+  };
+
+  const displayName = userProfile?.name || user?.displayName || user?.email?.split('@')[0] || 'User';
+  const initials = getInitials(userProfile?.name || user?.displayName || undefined, user?.email || undefined);
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#fde047] border-b border-[#1b1c19]/20 flex justify-between items-center px-4 md:px-8 h-16 shadow-xs">
       <div className="flex items-center gap-3">
@@ -49,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
             placeholder="Search Vendor, Client or ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-transparent border-none outline-none focus:ring-0 text-sm font-sans w-56 text-[#1b1c19]"
+            className="bg-transparent border-none outline-none focus:ring-0 text-sm font-sans w-48 lg:w-56 text-[#1b1c19]"
           />
           {searchQuery && (
             <button
@@ -85,19 +105,34 @@ export const Header: React.FC<HeaderProps> = ({
           AI UPLOAD
         </button>
 
+        {/* User Account Info & Sign Out */}
         <div className="flex items-center gap-2 border-l border-[#1b1c19]/20 pl-3">
-          <div className="w-8 h-8 rounded-full bg-[#1b1c19] text-white flex items-center justify-center font-bold text-xs font-mono">
-            MB
-          </div>
-          <button
-            onClick={() => setActiveTab('settings')}
-            className="material-symbols-outlined text-[#1b1c19] hover:bg-black/10 p-1 transition-colors"
-            title="Account & Settings"
+          <div
+            className="w-8 h-8 rounded-full bg-[#1b1c19] text-white flex items-center justify-center font-bold text-xs font-mono shrink-0"
+            title={displayName}
           >
-            account_circle
+            {initials}
+          </div>
+          <div className="hidden lg:block text-left text-xs">
+            <span className="font-bold text-[#1b1c19] block truncate max-w-[120px]">
+              {displayName}
+            </span>
+            <span className="text-[10px] text-[#1b1c19]/70 font-mono block">
+              {userProfile?.plan ? userProfile.plan.toUpperCase() : 'FREE'} PLAN
+            </span>
+          </div>
+
+          <button
+            onClick={logout}
+            className="bg-white/80 border border-[#1b1c19] text-[#1b1c19] hover:bg-black hover:text-white px-2 py-1 font-label-caps text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 ml-1"
+            title="Sign Out"
+          >
+            <span className="material-symbols-outlined text-xs">logout</span>
+            <span className="hidden sm:inline">LOG OUT</span>
           </button>
         </div>
       </div>
     </header>
   );
 };
+

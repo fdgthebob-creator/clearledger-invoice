@@ -16,8 +16,13 @@ import { SettingsView } from './components/SettingsView';
 import { CreateInvoiceView } from './components/CreateInvoiceView';
 import { InvoiceReviewModal } from './components/InvoiceReviewModal';
 import { HelpCenterModal } from './components/HelpCenterModal';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthView } from './components/AuthView';
+import { EmailVerificationBanner } from './components/EmailVerificationBanner';
 
-export default function App() {
+function AppContent() {
+  const { user, loading } = useAuth();
+
   const [activeTab, setActiveTab] = useState<string>('create_invoice');
   const [invoices, setInvoices] = useState<Invoice[]>(INITIAL_INVOICES);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
@@ -170,6 +175,26 @@ export default function App() {
     }, 1500);
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#fbf9f4] flex flex-col justify-center items-center font-mono text-xs text-[#1b1c19] paper-texture">
+        <div className="flex items-center gap-3 bg-white border-2 border-[#1b1c19] p-6 shadow-md">
+          <span className="material-symbols-outlined text-2xl animate-spin text-[#006e06]">
+            progress_activity
+          </span>
+          <div>
+            <p className="font-bold font-label-caps text-sm">ClearLedger AI</p>
+            <p className="text-[#444748] mt-0.5">Initializing Authentication & User Profile...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthView />;
+  }
+
   return (
     <div className="bg-[#fbf9f4] text-[#1b1c19] font-sans min-h-screen paper-texture antialiased flex flex-col selection:bg-[#006e06]/20 selection:text-[#006e06]">
       {/* Top Header */}
@@ -182,9 +207,14 @@ export default function App() {
         setActiveTab={setActiveTab}
       />
 
+      {/* Top Email Verification Banner */}
+      <div className="pt-16">
+        <EmailVerificationBanner />
+      </div>
+
       {/* Floating Notification Bar */}
       {notification && (
-        <div className="fixed top-18 right-6 z-50 bg-[#1b1c19] text-white px-4 py-2.5 shadow-xl font-mono text-xs border border-[#006e06] flex items-center gap-2 animate-bounce">
+        <div className="fixed top-20 right-6 z-50 bg-[#1b1c19] text-white px-4 py-2.5 shadow-xl font-mono text-xs border border-[#006e06] flex items-center gap-2 animate-bounce">
           <span className="material-symbols-outlined text-sm text-[#91f77e]">
             check_circle
           </span>
@@ -203,7 +233,7 @@ export default function App() {
       />
 
       {/* Main View Container */}
-      <main className="flex-1 pt-20 pb-20 md:pb-8 px-4 md:px-8 max-w-7xl mx-auto w-full md:ml-64">
+      <main className="flex-1 pt-6 pb-20 md:pb-8 px-4 md:px-8 max-w-7xl mx-auto w-full md:ml-64">
         {activeTab === 'create_invoice' && (
           <CreateInvoiceView
             shopSettings={shopSettings}
@@ -275,3 +305,12 @@ export default function App() {
     </div>
   );
 }
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
+
